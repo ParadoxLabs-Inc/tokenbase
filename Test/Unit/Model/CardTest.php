@@ -279,8 +279,20 @@ class CardTest extends TestCase
 
         $hash = $this->card->getHash();
 
-        $this->assertNotEmpty($hash);
-        $this->assertSame(40, strlen($hash)); // SHA1 produces 40 char hex string
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', $hash);
+    }
+
+    public function testGetHashIsNotDerivedFromCardData(): void
+    {
+        $this->card->setData('customer_email', 'test@example.com');
+        $this->card->setData('profile_id', '1001');
+        $this->card->setData('payment_id', '2002');
+
+        $hash1 = $this->card->getHash();
+        $this->card->setData('hash', null);
+        $hash2 = $this->card->getHash();
+
+        $this->assertNotSame($hash1, $hash2);
     }
 
     public function testGetHashReturnsSameValueOnMultipleCalls(): void

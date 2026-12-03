@@ -809,15 +809,8 @@ class Card extends AbstractExtensibleModel implements CardInterface
         $hash = $this->getData('hash');
 
         if (empty($hash)) {
-            $hash = sha1(
-                'tokenbase'
-                . time()
-                . $this->getData('customer_id')
-                . $this->getData('customer_email')
-                . $this->getData('method')
-                . $this->getData('profile_id')
-                . $this->getData('payment_id')
-            );
+            // The hash is a bearer identifier (e.g. guest card API), so it must not be derivable from card data.
+            $hash = bin2hex(random_bytes(20));
 
             $this->setHash($hash);
         }
