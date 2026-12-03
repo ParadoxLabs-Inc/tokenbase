@@ -26,6 +26,7 @@ use ParadoxLabs\TokenBase\Model\ResourceModel\Card as CardResource;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 
 /**
  * Unit tests for Card model
@@ -96,6 +97,30 @@ class CardTest extends TestCase
             $this->customAttributeFactory,
             $this->cardContext,
         );
+    }
+
+    /**
+     * @return Card
+     */
+    private function createCard(): Card
+    {
+        return new Card(
+            $this->context,
+            $this->registry,
+            $this->extensionFactory,
+            $this->customAttributeFactory,
+            $this->cardContext,
+        );
+    }
+
+    /**
+     * @param Card $target
+     * @return void
+     */
+    private function invokeMergeCardOnto(Card $target): void
+    {
+        $method = new ReflectionMethod(Card::class, 'mergeCardOnto');
+        $method->invoke($this->card, $target);
     }
 
     protected function tearDown(): void
@@ -293,6 +318,42 @@ class CardTest extends TestCase
         $hash2 = $this->card->getHash();
 
         $this->assertNotSame($hash1, $hash2);
+    }
+
+    public function testMergeCardOntoKeepsTargetHash(): void
+    {
+        $target = $this->createCard();
+        $target->setData('id', 7);
+        $target->setData('hash', str_repeat('b', 40));
+
+        $this->card->setData('id', 5);
+        $this->card->setData('hash', str_repeat('a', 40));
+
+        $this->invokeMergeCardOnto($target);
+
+        $this->assertSame(7, $this->card->getId());
+        $this->assertSame(str_repeat('b', 40), $this->card->getHash());
+    }
+
+    public function testMergeCardOntoNewCardAdoptsTargetHash(): void
+    {
+        $target = $this->createCard();
+        $target->setData('id', 7);
+        $target->setData('hash', str_repeat('b', 40));
+
+        $this->invokeMergeCardOnto($target);
+
+        $this->assertSame(str_repeat('b', 40), $this->card->getHash());
+    }
+
+    public function testMergeCardOntoTargetWithoutHashGeneratesNew(): void
+    {
+        $target = $this->createCard();
+        $target->setData('id', 7);
+
+        $this->invokeMergeCardOnto($target);
+
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', $this->card->getHash());
     }
 
     public function testGetHashReturnsSameValueOnMultipleCalls(): void

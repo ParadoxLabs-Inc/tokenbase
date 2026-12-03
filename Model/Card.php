@@ -1117,6 +1117,11 @@ class Card extends AbstractExtensibleModel implements CardInterface
         $this->setId($card->getId());
         $this->isObjectNew(false);
 
+        // Keep the merged-onto card's hash: checkout, Vault and orders reference it, and it is unique.
+        if (!empty($card->getData('hash'))) {
+            $this->setHash($card->getData('hash'));
+        }
+
         return $this;
     }
 
