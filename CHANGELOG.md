@@ -3,6 +3,8 @@
 ## 5.1.2 - Dec 21, 2026
 - Changed the extension update feed to report the versions of all enabled ParadoxLabs modules (including Subscriptions, replacing its separate feed) and a per-site hash of the base URL.
 - Fixed the extension update feed not checking on its own schedule: it shared its last-check time with Magento's feed, and its daily fallback and frequencies over two hours were not honored.
+- Changed stored card hashes to be generated from random bytes rather than derived from card and customer data. Existing hashes are unchanged.
+- Fixed a duplicate card replacing the hash of the stored card it merges onto, which broke checkout and Vault references to that card.
 
 ## 5.1.1 - Sep 15, 2026
 - Fixed the GraphQL placeOrder mutation clearing a new card's last4 and BIN from the order and the stored card, because Magento's payment re-import during order placement was treated as an empty card assignment.
